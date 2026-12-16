@@ -1,0 +1,11 @@
+# Reboot into new Fedora CoreOS releases daily between 04:00 and 05:00 local time
+[updates]
+strategy = "periodic"
+
+[updates.periodic]
+time_zone = "Europe/Berlin"
+
+[[updates.periodic.window]]
+days = [ "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" ]
+start_time = "04:00"
+length_minutes = 60

@@ -4,7 +4,7 @@ version: 1.6.0
 ignition:
   config:
     merge:
-      - local: config.ign
+      - local: bootstrap/config.ign
 passwd:
   users:
     - name: core
@@ -15,13 +15,13 @@ storage:
     # Read-only deploy key of the GitHub repo, used by wysecloud-gitops-sync
     - path: /etc/wysecloud-gitops/deploy_key
       mode: 0600
-      contents: { local: secrets/deploy_key }
+      contents: { local: bootstrap/secrets/deploy_key }
     - path: /etc/immich/immich.env
       mode: 0600
-      contents: { local: secrets/immich.env }
+      contents: { local: bootstrap/secrets/immich.env }
     - path: /etc/immich/postgres.env
       mode: 0600
-      contents: { local: secrets/postgres.env }
+      contents: { local: bootstrap/secrets/postgres.env }
     - path: /etc/immich/album-creator.env
       mode: 0600
-      contents: { local: secrets/album-creator.env }
+      contents: { local: bootstrap/secrets/album-creator.env }

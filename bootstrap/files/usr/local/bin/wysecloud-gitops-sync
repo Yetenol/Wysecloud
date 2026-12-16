@@ -8,6 +8,10 @@
 # - A changed .container file restarts its service; a changed .network/.volume/...
 #   file starts its service; any other changed file restarts every .container
 #   that mentions its path (e.g. /etc/immich/immich-config.json -> immich-server).
+# - /etc/sysconfig/nftables.conf is checked with `nft -c` before anything is
+#   applied and loaded with `nft -f` when changed. Not `systemctl reload
+#   nftables`: that flushes the whole ruleset, including Podman's tables.
+# - A changed /etc/zincati/ file restarts zincati.
 set -euo pipefail
 
 REPO=${REPO:-git@github.com:Yetenol/wysecloud-gitops.git}
@@ -39,6 +43,11 @@ if ! out=$(QUADLET_UNIT_DIRS="$tmp$QUADLETS" /usr/libexec/podman/quadlet -dryrun
   grep -v 'Loading source unit file' <<<"$out" >&2
   exit 1
 fi
+if [ -e "$tmp/etc/sysconfig/nftables.conf" ] && ! out=$(nft -c -f "$tmp/etc/sysconfig/nftables.conf" 2>&1); then
+  echo "nftables validation failed for ${new:0:7}, nothing applied:" >&2
+  echo "$out" >&2
+  exit 1
+fi
 
 changed=()
 
@@ -65,7 +74,11 @@ if [ ${#changed[@]} -gt 0 ]; then
 
   quadlets=()
   for p in "${changed[@]}"; do
-    if [[ $p == $QUADLETS/* ]]; then
+    if [[ $p == /etc/sysconfig/nftables.conf ]]; then
+      if [ -e "$ROOT$p" ]; then echo "loading $p"; nft -f "$ROOT$p"; fi
+    elif [[ $p == /etc/zincati/* ]]; then
+      echo "restarting zincati.service"; systemctl restart zincati.service
+    elif [[ $p == $QUADLETS/* ]]; then
       if [ -e "$ROOT$p" ]; then quadlets+=("$ROOT$p"); fi
     else
       mapfile -t -O ${#quadlets[@]} quadlets < <(grep -lF -- "$p" "$ROOT$QUADLETS"/*.container 2>/dev/null || true)

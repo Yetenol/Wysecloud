@@ -1,13 +1,13 @@
 #!/bin/bash
-# Build install.ign from config.bu + install.bu.
+# Build bootstrap/install.ign from config.bu + install.bu.
 # Then: sudo coreos-installer install /dev/sdX --ignition-file bootstrap/install.ign
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 butane() {
   podman run --rm -i -v "$PWD":/pwd:z -w /pwd quay.io/coreos/butane:release \
     --strict --pretty --files-dir . "$@"
 }
-butane < config.bu > config.ign
-butane < install.bu > install.ign
-chmod 600 install.ign
-echo "Wrote $PWD/install.ign"
+butane < bootstrap/config.bu > bootstrap/config.ign
+butane < bootstrap/install.bu > bootstrap/install.ign
+chmod 600 bootstrap/install.ign
+echo "Wrote $PWD/bootstrap/install.ign"

@@ -1,13 +1,18 @@
-# Public part of the install config. Installs only the host basics and the
-# sync timer; on first boot the timer clones this repo and applies etc/.
+# Public part of the install config (paths relative to the repo root).
+# Installs the etc/ tree, so services and the firewall are up on first boot,
+# plus the host basics and the sync timer that keeps etc/ in sync afterwards.
 variant: fcos
 version: 1.6.0
 storage:
   trees:
-    - local: files
+    - local: bootstrap/files
+    - local: etc
+      path: /etc
 systemd:
   units:
     - name: var-mnt-data.mount
+      enabled: true
+    - name: nftables.service
       enabled: true
     - name: wysecloud-gitops-sync.timer
       enabled: true

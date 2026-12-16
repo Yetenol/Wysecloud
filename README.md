@@ -21,7 +21,7 @@ flowchart LR
 
 | Path | Purpose | Applied by |
 |---|---|---|
-| `etc/` | Mirrored to `/etc` (quadlets, app config, tmpfiles) | sync timer, live |
+| `etc/` | Mirrored to `/etc` (quadlets, app config, tmpfiles, firewall, Zincati) | Ignition at install, then sync timer live |
 | `bootstrap/files/` | Host basics: sync script and timer, data disk mount, hostname | Ignition, once at install |
 | `bootstrap/config.bu` | Butane config for `bootstrap/files/` | `build.sh` |
 | `bootstrap/install.bu.example` | Template for the secret part of the install config | `build.sh` |
@@ -48,7 +48,11 @@ Files in `/etc` that the repo never contained are not touched.
   existing network or volume.
 - Any other changed file restarts every `.container` that mentions its path
   (e.g. `/etc/immich/immich-config.json` → `immich-server`).
-- If any quadlet fails `quadlet -dryrun`, nothing is applied and the service fails.
+- `etc/sysconfig/nftables.conf` is loaded with `nft -f` (only replaces the `wysecloud`
+  table; Podman's tables stay). Opening a port for a new service = add a rule here.
+- A changed file in `etc/zincati/` restarts Zincati.
+- If any quadlet fails `quadlet -dryrun` or the firewall fails `nft -c`, nothing is
+  applied and the service fails.
 - Hand edits to managed files are reverted on the next run.
 
 ## Reinstalling
@@ -59,7 +63,8 @@ Files in `/etc` that the repo never contained are not touched.
 3. `bootstrap/build.sh`
 4. `sudo coreos-installer install /dev/sdX --ignition-file bootstrap/install.ign`
 
-On first boot the timer clones this repo and starts everything.
+Ignition writes `etc/` directly, so the firewall and all services start on first
+boot. The sync timer then clones the repo and takes over.
 
 **Not in this repo:** state that must come from backup. That covers
 `/var/lib/opencloud/config/opencloud.yaml` (generated secrets),
