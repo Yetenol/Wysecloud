@@ -1,0 +1,21 @@
+{
+  "job": {
+    "backgroundTask":      { "concurrency": 2 },
+    "faceDetection":       { "concurrency": 1 },
+    "library":             { "concurrency": 2 },
+    "metadataExtraction":  { "concurrency": 3 },
+    "ocr":                 { "concurrency": 1 },
+    "search":              { "concurrency": 2 },
+    "sidecar":             { "concurrency": 2 },
+    "smartSearch":         { "concurrency": 1 },
+    "thumbnailGeneration": { "concurrency": 2 },
+    "videoConversion":     { "concurrency": 1 }
+  },
+  "library": {
+    "scan": { "enabled": true, "cronExpression": "10 * * * *" }
+  },
+  "storageTemplate": {
+    "enabled": true,
+    "template": "{{y}}/{{MM}}/{{dd}}/{{filename}}"
+  }
+}

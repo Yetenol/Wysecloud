@@ -1,0 +1,14 @@
+[Unit]
+Description=Immich Valkey (cache)
+
+[Container]
+Image=docker.io/valkey/valkey:9@sha256:418652cfb58ef879d4978c33553735d7147016032d5aefaa14c828e611eb9dfd
+ContainerName=immich_redis
+Network=immich.network
+HealthCmd=redis-cli ping | grep -q PONG || exit 1
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

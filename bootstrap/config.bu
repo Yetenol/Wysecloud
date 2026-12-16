@@ -1,0 +1,15 @@
+# Public part of the install config. Installs only the host basics and the
+# sync timer; on first boot the timer clones this repo and applies etc/.
+variant: fcos
+version: 1.6.0
+storage:
+  trees:
+    - local: files
+systemd:
+  units:
+    - name: var-mnt-data.mount
+      enabled: true
+    - name: wysecloud-gitops-sync.timer
+      enabled: true
+    - name: podman-auto-update.timer
+      enabled: true

@@ -1,0 +1,19 @@
+[Unit]
+Description=Immich machine learning (faces, smart search)
+
+[Container]
+Image=ghcr.io/immich-app/immich-machine-learning:v3
+ContainerName=immich_machine_learning
+Network=immich.network
+EnvironmentFile=/etc/immich/immich.env
+Environment=MACHINE_LEARNING_MODEL_REVISION=v2
+Volume=/var/lib/immich/model-cache:/cache:Z
+AutoUpdate=registry
+# If memory runs out, kill Immich before OpenCloud (it restarts automatically)
+PodmanArgs=--oom-score-adj=500
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

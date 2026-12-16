@@ -1,0 +1,38 @@
+[Unit]
+Description=Immich server (web UI on port 2283)
+RequiresMountsFor=/var/mnt/data
+Requires=immich-postgres.service immich-redis.service
+After=immich-postgres.service immich-redis.service immich-machine-learning.service
+
+[Container]
+Image=ghcr.io/immich-app/immich-server:v3
+ContainerName=immich_server
+Network=immich.network
+PublishPort=2283:2283
+EnvironmentFile=/etc/immich/immich.env
+# Server settings are defined in this file (read-only in the web UI)
+Environment=IMMICH_CONFIG_FILE=/config/immich-config.json
+# Immich's own data: thumbnails, encoded videos, profile images (SSD)
+Volume=/var/lib/immich/data:/data:Z
+# OpenCloud Pictures, read-only external library (shared SELinux label)
+Volume=/var/mnt/data/@opencloud/storage/users/users/59056401-0d43-49b4-ba57-1e30a1c2c76a/Pictures:/pictures:ro,z
+Volume=/etc/localtime:/etc/localtime:ro
+Volume=/etc/immich/immich-config.json:/config/immich-config.json:ro,Z
+AddDevice=/dev/dri
+# Report the service as started only once the API answers, so
+# dependants (immich-folder-albums) do not hit a server that is still booting
+HealthCmd=immich-healthcheck
+HealthInterval=30s
+HealthStartupCmd=immich-healthcheck
+HealthStartupInterval=5s
+Notify=healthy
+AutoUpdate=registry
+# If memory runs out, kill Immich before OpenCloud (it restarts automatically)
+PodmanArgs=--oom-score-adj=500
+
+[Service]
+Restart=always
+TimeoutStartSec=600
+
+[Install]
+WantedBy=multi-user.target
