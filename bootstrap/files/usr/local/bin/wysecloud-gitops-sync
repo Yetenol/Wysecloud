@@ -28,7 +28,7 @@ unit() {  # quadlet file -> generated service name
 [ -d "$DIR" ] || git clone -q --bare "$REPO" "$DIR"
 git -C "$DIR" fetch -q origin "$BRANCH"
 new=$(git -C "$DIR" rev-parse FETCH_HEAD)
-old=$(cat "$DIR/deployed" 2>/dev/null || git hash-object -t tree /dev/null)
+old=$(cat "$DIR/deployed" 2>/dev/null || git -C "$DIR" hash-object -t tree /dev/null)
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
