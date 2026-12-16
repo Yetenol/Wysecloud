@@ -23,7 +23,7 @@ flowchart LR
 |---|---|---|
 | `etc/` | Mirrored to `/etc` (quadlets, app config, tmpfiles, firewall, Zincati) | Ignition at install, then sync timer live |
 | `bootstrap/files/` | Host basics: sync script and timer, data disk mount, hostname | Ignition, once at install |
-| `bootstrap/config.bu` | Butane config for `bootstrap/files/` | `build.sh` |
+| `bootstrap/config.bu` | Butane config: `bootstrap/files/` + `etc/` | `build.sh` |
 | `bootstrap/install.bu.example` | Template for the secret part of the install config | `build.sh` |
 
 ## Adding a service (e.g. Miniflux)
