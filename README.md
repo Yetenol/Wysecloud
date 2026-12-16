@@ -22,9 +22,12 @@ flowchart LR
 | Path | Purpose | Applied by |
 |---|---|---|
 | `etc/` | Mirrored to `/etc` (quadlets, app config, tmpfiles, firewall, Zincati) | Ignition at install, then sync timer live |
-| `bootstrap/files/` | Host basics: sync script and timer, data disk mount, hostname | Ignition, once at install |
-| `bootstrap/config.bu` | Butane config: `bootstrap/files/` + `etc/` | `build.sh` |
-| `bootstrap/install.bu.example` | Template for the secret part of the install config | `build.sh` |
+| `bootstrap/files/` | Host basics: sync and restore scripts and units, data disk mount, hostname | Ignition, once at install |
+| `bootstrap/config.bu` | Complete install config: SSH key + `bootstrap/files/` + `etc/` | `build.sh` |
+| `bootstrap/config.ign` | Built from `config.bu`, committed. The installer fetches it from GitHub. | `coreos-installer` |
+
+This repo is meant to be public: it contains no secrets. They are restored from
+the backup on the data disk on first boot.
 
 ## Adding a service (e.g. Miniflux)
 
@@ -32,8 +35,10 @@ flowchart LR
    Prefer Podman volumes (`Volume=miniflux-db.volume:/var/lib/postgresql/data`).
    For host bind mounts, add the directory to `etc/tmpfiles.d/wysecloud-gitops.conf`.
 2. Secrets never go in git. Create the env file on the host
-   (e.g. `/etc/miniflux/miniflux.env`, mode 0600) **and** add it to your local
-   `bootstrap/install.bu` so a reinstall has it too.
+   (e.g. `/etc/miniflux/miniflux.env`, mode 0600). Backup and restore currently
+   cover only `/etc/immich`, `/var/lib/immich` and `/var/lib/opencloud`: extend
+   `wysecloud-backup` (host only) and `wysecloud-restore` for the new service's
+   secrets and data, or a reinstall loses them.
 3. Check locally: `QUADLET_UNIT_DIRS=etc/containers/systemd /usr/libexec/podman/quadlet -dryrun`
 4. Push. To deploy immediately: `sudo systemctl start wysecloud-gitops-sync`.
    Logs: `journalctl -u wysecloud-gitops-sync`.
@@ -55,17 +60,31 @@ Files in `/etc` that the repo never contained are not touched.
   applied and the service fails.
 - Hand edits to managed files are reverted on the next run.
 
+
 ## Reinstalling
 
-1. Create a read-only deploy key for this repo and save it as
-   `bootstrap/secrets/deploy_key`. Put the env files in `bootstrap/secrets/`.
-2. `cp bootstrap/install.bu.example bootstrap/install.bu` and fill in your SSH key.
-3. `bootstrap/build.sh`
-4. `sudo coreos-installer install /dev/sdX --ignition-file bootstrap/install.ign`
+1. Run `sudo systemctl start wysecloud-backup` for a fresh backup on the data disk.
+2. Boot the Fedora CoreOS live ISO and run:
+   ```sh
+   sudo coreos-installer install /dev/sda \
+     --ignition-url https://raw.githubusercontent.com/Yetenol/wysecloud-gitops/main/bootstrap/config.ign
+   ```
+   `/dev/sda` is the internal SSD. The USB data disk (`sdb`) must stay untouched.
+3. Reboot. On first boot:
+   - Ignition writes `etc/`, so the firewall and quadlets are in place immediately.
+   - `wysecloud-restore-files` copies `/etc/immich` (secrets), `/var/lib/opencloud`
+     and `/var/lib/immich/data` back from `@ssd-state` on the data disk.
+   - `wysecloud-restore-db` loads the newest Immich DB dump into the fresh
+     Postgres before `immich-server` starts (about 1–2 minutes).
+   - The sync timer clones this repo and takes over.
 
-Ignition writes `etc/` directly, so the firewall and all services start on first
-boot. The sync timer then clones the repo and takes over.
+Each restore step only runs if its target is missing or empty, so on normal
+boots they do nothing. Logs: `journalctl -u 'wysecloud-restore-*'`.
 
-**Not in this repo:** state that must come from backup. That covers
-`/var/lib/opencloud/config/opencloud.yaml` (generated secrets),
-`/var/lib/opencloud/tls`, `/var/lib/immich/postgres` and the data on the HDD.
+After changing `bootstrap/` or `etc/`, run `bootstrap/build.sh` and commit
+`bootstrap/config.ign`. A stale `config.ign` is corrected by the first sync,
+but files deleted from the repo since the last build would linger.
+
+**Not in this repo:** `wysecloud-backup`/`wysecloud-offsite` (host-only for now),
+so a reinstalled system has no nightly backup until they are reinstalled by hand
+or added here. They are not in `@ssd-state` either.

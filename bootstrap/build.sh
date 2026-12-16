@@ -1,13 +1,8 @@
 #!/bin/bash
-# Build bootstrap/install.ign from config.bu + install.bu.
-# Then: sudo coreos-installer install /dev/sdX --ignition-file bootstrap/install.ign
+# Build bootstrap/config.ign from bootstrap/config.bu. Commit the result: the
+# installer fetches it from GitHub. Rebuild whenever bootstrap/ or etc/ changes.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-butane() {
-  podman run --rm -i -v "$PWD":/pwd:z -w /pwd quay.io/coreos/butane:release \
-    --strict --pretty --files-dir . "$@"
-}
-butane < bootstrap/config.bu > bootstrap/config.ign
-butane < bootstrap/install.bu > bootstrap/install.ign
-chmod 600 bootstrap/install.ign
-echo "Wrote $PWD/bootstrap/install.ign"
+podman run --rm -i -v "$PWD":/pwd:z -w /pwd quay.io/coreos/butane:release \
+  --strict --pretty --files-dir . < bootstrap/config.bu > bootstrap/config.ign
+echo "Wrote bootstrap/config.ign"

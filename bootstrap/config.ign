@@ -1,0 +1,199 @@
+{
+  "ignition": {
+    "version": "3.5.0"
+  },
+  "passwd": {
+    "users": [
+      {
+        "name": "core",
+        "sshAuthorizedKeys": [
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIyRmy/wUXEtWC+afT5czShn0JhmsNGm2p2q17qgFfEw anton@pc"
+        ]
+      }
+    ]
+  },
+  "storage": {
+    "files": [
+      {
+        "path": "/etc/hostname",
+        "contents": {
+          "compression": "",
+          "source": "data:,wysecloud%0A"
+        },
+        "mode": 420
+      },
+      {
+        "path": "/etc/systemd/system/var-mnt-data.mount",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/ySOMW/CMBBG9/sVGVspxgmhgCp5QVRqh6oDIAbEcMSXYtWxI985Iv31FXT7hk/vvdMhODnDlrhNbhAXg3m7CaWAvjjsNsX7dls8XSR1XBYeL+QLi4LPAKfPmIOc4XhFMdrSqK3jH32ZVM7O6uVi3tXtCtV8bZdqsW5IYbXuVNdUqxXZZfNSz+F4pURGj5h0H0TfybCfBjIPIXw9etiEiOJ6KtvYD4mYzS+Lfa3LEDt0vrwpnliotzNLo2tJ3c8xi6krhv3/3lFrmgrg9BFY0PszHDEI2c1k+uzFqcyUZoLpmwT+AgAA//9mUwV7FAEAAA=="
+        },
+        "mode": 420
+      },
+      {
+        "path": "/etc/systemd/system/wysecloud-gitops-sync.service",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/3TOsa3CMBAG4N5TeIE8T+Ai0mOCgCiiFMYciYV1Z939IXh7eiTqr/nmCxcs7p8sa2kownFsrXaPjfzRjXKV/T6sBdLMKzXxEB8I2V0TwyITDtHnIFwL0x+SrgQ3PkD6w9w8kb5KpsWde6MoTLYJ3OlNeUJSxLCbhio51XArHL4bg3XO7hMAAP//3ZeNn7oAAAA="
+        },
+        "mode": 420
+      },
+      {
+        "path": "/etc/systemd/system/wysecloud-gitops-sync.timer",
+        "contents": {
+          "compression": "",
+          "source": "data:,%5BUnit%5D%0ADescription%3DPoll%20the%20wysecloud-gitops%20repo%20every%205%20minutes%0A%0A%5BTimer%5D%0AOnBootSec%3D1min%0AOnUnitActiveSec%3D5min%0A%0A%5BInstall%5D%0AWantedBy%3Dtimers.target%0A"
+        },
+        "mode": 420
+      },
+      {
+        "path": "/etc/systemd/system/wysecloud-restore-db.service",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/3SQMa/aUAyF9/srLHVph5BK3SplKCoDUocKeBNiuLlxXizl2nm2L5B//xR4sLFZ8vmOfc7xjclP4S9aUpqchJt/EjvwAWGbM6UBuuixjYbQlTwBsQtE6BVtgP9i/q5o8L0nNYdWxCH2jgqKxOZxHH+EHX4UUrSGbobV9EWtDPVMCcOfhXi1hXPUKrNXyx+rLIU9rLEXxQexCFGfbuG4v0+ncJgnbITRBvGwwxyJb7c2V/JmRgubK6a9R/WmLqb1KCmOdUtcX2bDNErpKkVzUYSuDQfKKMVvwB5T8+tnJg7huL0nPYVvj85yMQcWB1u0IAyRAfPk87PO30AOFyljB0kxOkIExgsI46Oxbj2/yPgZAAD//4fep8q3AQAA"
+        },
+        "mode": 420
+      },
+      {
+        "path": "/etc/systemd/system/wysecloud-restore-files.service",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/5SRsW7cMBBEe37FAmmSQtYXqIhhF2nvEqQ4XMGjhtIiJFfZXdnW3wc6XxLgUqUjZ8jBztvTt8Z+Dk+wpLw4SxsOMBcFHY9PZB4dlFUq+Qwao0ca2X4QZ6psxm2ij5nVnC4iTjE7lBTczGMpn8LnXRheona1ebf/f6iyNifbzFHHzuuSucA6g6/Lg0FfOCE8Ioti4Fo5zd0i5pPCftt00/cr9F6tMc3c0BVEbdymez9LGaFdLJe1/o2UBS0VWcc/M4TT8f10Dl+3BYM02CweDqiR27XZ8xv7sMHC8xvS0aP60K+mfZEUS3/h1r9uhmtspzeu17ohnL68MzqHD/SdfZbV6fZkJENSuPVJWuZpZ2+gV1nLuK9EnVAX30iUcuQSDvi5smJ83P6T2L+lfwUAAP//w9/W+xECAAA="
+        },
+        "mode": 420
+      },
+      {
+        "path": "/usr/local/bin/wysecloud-gitops-sync",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/6RWYW/cuBH9zl8xp9XFu24oJcGhBWzLaBo7iIFDnHN8QIvUiGlptOKFImWSWme78X8vhpR212snV6D5srE4M5z35s1wJj/lN1LnN8I1bAIfeqXANwh3S4elMn3F59KbzoHFzoDQFYiuU0uQ3gH6MgdvEcEbyNGXGZuwCXA4XaBdQi0VQq8rtNFS6hA5BJIOpHZeKIUVedOBEy1CJ3wzOFFENgEAWYfrSqM9ag+VrGu0LoO3UqGDChV6rKC2pt1cICw+PBnyAxjcpA6fwDfCb9w0LtCCko78KIbC2oNQRmMWoP3Wi0qhd+FwIZSsBJneSd+EKLfxHOao0QpvLNxgbSyC0EvfSD0n6EShxCpGfA1lI/QcK8gIoZAabeTOovPCehfQO7QLWeIhiI29Rn9n7Jc8WxjVt5hnWUQYvJ/01UswvkG7jvHwIgyF2+QRogWGWtReGh3jhSJNMZtngcNctq0sm+GHl0bXcp794YwGfgzDV8oB7SxiDl5u6aJprmsvbhQ6urgmgsoGyy8jrde69sDL6yeYDPkNbAZxKiOqh371Ndw1qEfAGbw3Hq7d0nlsS6/AIvmEQGMa1wcRc61616CL/dAYIqpX6NA/B6lL1VeUxAdTtULvORgg7NQ0IP2P1KXwMt9he/icMYceOPYGOtlhLaRi7OL0w3mRrujngDfed+4gz+fSN/1NVpo2/xd61Eblu32azaW/Z/+4eP3+zbsiXcX/HPBWSH3PTs4uinR1cnZxwPOFsLmSN48C3APABG5I3iXJnl2cn19SJufnlwecTr/zbwJe2Dl66CzW8utzMFotoTYWPDov9Zz99vvrk19PLz8WgZS1yFweq1Ex1mvppzNYUbSxkwJn/HjsKKxGOYMWLTIAZUqhoC7S1cvJZD+/ZwClcAhpDVIzSm1/o+gZYNkYSNJV/XO2f58NsRI4PIymOwY8XdWTyX62a4lOlOyesU/AK0jSk7OLBK7g2zeYSx+JA34LnAcik5TqmAx2jEz4m9GrRl82ZGysnEsNSRqLljCNd0U6fWhtccE7YR3C29PLN+8+vzt9fTJjRlVFOi2Fj2Z5hZ0yS6wSeHWcV7jINc31IbtNsEa4hpubP7D0wH0c5WvzGWO+7Yp02n7x2HbAqxnzVnSwZ1vgtoYk9W2X7MHpP88udzAJWzZyQcA13iU0/uEbyQP412hFnozJGn4C0/sinQ7a+Pz7+7PLzydnFx+LYJSOmkkg711QLH7FMu9C1+WjRnhll7bX8Or42UvYIJ4dUu+SBmJNh+E9zm1pNFC30Rg0FtKVxruDFwd/u38O2sQRM8yWgwSOn71iAHOLHfAF7P1qRGh/Z3pb0jMno1L34OjoKElN70cX/Co9vGS1JLifgGOE/6MRSFJ69mzNTZx/wOv/xZMo2MU9mvwfwIemeBIXG4ZdMZ0xdtdQv569/ViARVEBt1AfQmUYEHiSdz10CvWk1D21MDHzCfK0hqKAdc3zfbi6ilBgM7CdNx0k6TRQTtFmCUXztsdDqCUDIH0SVzSy8rRO1ulbbM2ChnL8OKT9l2Ka0JcZq6htj+Bop+do4QDOteEWaeY44Jy+8Voqj7Y4oUPRIg8TL0mNqpJR+pyT+n/MS2iDklrMDRUmjjb5r6sJ49IE/AR4Cy/++ssvT3oE24i57+KGsv78CDXtC9+DrhwPU4HbHYwPwQVlp6vJEPvT36/ugc89vICrdfKbClYCW6P58PICCaEuYu4kbd921Ekuqx6/bmQ66CV20tAuD1RS8TEEcF5aFH5tGRTCYHxcHEkWQhN0EGbvagtCMtRn1GfakTx/uLtcXW0VaztPQpd2m0xjcdQwRdIuOYS4rmxsBzUDoHp0/7hR7O/eOAo9rBgUelwyxufrELZ3n2C2a/PEpU/15J9iHEkmqY2Hsy1UDocQrejiK++Bn5OORs8gpPGPKM8wgNVb0l5Clw2R1+9EvvXY775+NCNm4c6QA2mexBBIKKazkY+NKG5JFOm0s1L7GvZ+dv/WeySS7fwS+AbOWA+8n60FExeQ23EB2VlBhnsCL+Mcu01myWzcQsIe8ic2YQMZQAxVSFeT4PS4/wZdrFWRrqLhflD59nAlPSTjcWyCQNZ4wZD7d6/Ykl66Go13rxmFl2xM1ldRgw6vTRgyx7s7DftvAAAA///hWoLZsw4AAA=="
+        },
+        "mode": 493
+      },
+      {
+        "path": "/usr/local/bin/wysecloud-restore",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/7RWXW/juhF91684VxbW9sKy4wWKAjF8u3t307RA0QRxbl/SRUBRI4uNRMoklcSb+L8XpGRbjpNsC7R+sc2PmTlnZg6n98skEXKSMJMHPfxZaGPjRCkLTcYqTVAZbE5YLL7BWGYJmValX5JimdtijYTxu7qCkn41ZZYhFeYu6GHw2Zg09tdGeNDCWpJI1nhYG+KFqtO4uTsc44zxHMaSs1OsoWtpIDIIa2CZXpINehAGpTBGyCWUBpWVXY9glPPMIJUuWQEfu82FAc+ZXJKBVDYXcjkOekEP6PjeIsxEQQbAhCyfiLIULhLimqwZ4aIi+dUdRwvjr82BklLBvMG3P5zxnMa4clgSypwvxxBX0jIhSRtnU9vxG3GlSWOmUCw1DeP0QMZuQ/j2G9K6rCCkVWDINPkcvve5VMYuNZk2KJZZ0mggx1W7N2pj/Ymp9pYhfU96HBiyiKlWqERFGRNFECyuv1yfzaMn/30aT+6ZnpTSTlyFTPaVsQmuLi6u59GT+zqNN+/47LW1gEpTJh5HTa1kSsOSsUIug8vzefR0eX4aN+HdbkFtjk3t0gDJSgrO/v6PxXzQXBuTvMf2qv/DiqQuY66JWaXdyjAIJFF66yEMhngK4Or1Br8gThFGHnSI7zOXOBk4l8Rztd1xVYlM1TLFQJjDxkGpamkp/dNwBM6k7DRjNA3x64dPjblHYTENgEwEm8B3g4sDN4h/IIwGhUH8BaG78unXSUr3E1kXxdDHtAkCX/Vt4IXirNj21vwEmbOqNDIIiTB6ctzcfP6+CWdIlXNACCOXrk7LTKIsxHc8P+/sTN1pSVtiom3vzjE94GXPI8KOwdBvlnep0IirY4fNfg9xLJZSaYrpUfgiON3WJlcyE8vxv4ySe9XSVCk8CGmg7kn7pUaEvDlt1pIjZsdWt5nrQg5foSHs5LpNW4oXYWci6JTLjkzXIIVIJqoi6aVg0iDYL4zXrCzCN9l7IVavM3jkJTxA/hfEsaxL0oLHIjU72PugwrfjfR38qx53HPjKfWmyJdP1RPgG2FYF/ZF3gXZt/UdQOxeOwR5svgv3hV/fpoFZFb5LK5WWTIIeiSMWCKPL8xAmR8zRr8yqQLyyXxD/7nYuFtfnV2eL298XZ1dhIy9P09N4v/Htt03Yd7fD6HPouztN2tbu4frr5cjLjSt1o/gd2VOktXY1LaSwabJ7Fppnl8FSWSnN9Lo9H3udbaR+JxeiFQnhRCIaGFph+oeToWt6T0sX4SG85a0wmli6RrxCnGP66Y/jk/HJePoa3n5XvfDhAxJN7M57MAVRBaeGrc78z1z+09t/fsbTVrUvz9344WhknFPlFYErKYlboaTxsjxrNdlnYEuTZUlBJkD7Yx4NGouGCuIW3Gn94OOwEahqedscw0NOmmB4TiVz7xPm6Fd1Ugjen4V4hlkVw62GhFFzKUS8tDjZygM02VrLWdtq3d5xpdDpn4QZLxZNxG6ocJzWZTVvnhG7e9B2RZ18HJtVMf5h7EF+npETSxFPXXA3iN3z4Qy1T8OWTqmOhxgcdN8RoYd95uh/AaBhsPHmC98Q024EYDZHJh73T0B7cTdnKe7y88PYlDO7C7itARhKEZrJ4uxvZ1+vXYY4s6xQy7Ehe9sI9KDf8dUfod8fIWOFoeHsv7vXZHjUOd0fweraGVp2QloVu/EEe/aD/1eVvVJi3WzuB2kpTE4pktruRhqfGuFGXVEUjdj/JLeUHqV20Lpv4Q1DJ6Xc7Xgl3EBIr7Bur53nZzNXw8nQjdH+98dh66U2bEmniE6ak89p0g3okztNhvHg3wEAAP//z8DykxsNAAA="
+        },
+        "mode": 493
+      },
+      {
+        "path": "/etc/containers/systemd/immich-folder-albums.container",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/3SSYW+bPhDG3/tTWOmbtvoDKdVf6jp5VZrQDSmBipBtXRQhF66JVWOz85Eu335KSdcydUICwfm53z0Pt1wYRSs2AVeiakhZI8YIkoDHda3KDZf6vq0df0Bb87QBM9a2rThswRB/sLoCdPx4Y1vUuxOWwc9WITihnsWeA9wC+vuHKoGNHgjwHzW2HFtDUhnAFYtruQZR2fIR0Fc2cFJv7S8lg4O2A3vPs3nlfl6Ll1oSOGJ/2iSyhgOs6ARFZ4YlQE8WHw9F33SvLDJbhdbUYOhGaRABUHkgBj2UD2b79rQY3cbFIpuKDVFzGRw0RefwMgwvzgPZqKAnydI0L25H+RcRNKqkFsGxI54a6BLnDWAvZa6MUxVw2gDfgcTX8MNheB7sb97wwht+4J/B4lqB4d4nPnjn++DkIzviFcAe4dr7l0Zry5UhuyeoF/bzLH2r0+vFrJhGX6PpXIT/hb3i3k9xE0/zKBPh8OoqOD3t1RfJKM+jZBJNxNk7XdNsEmVCupId8Qxqu4WX9aONJH4PpayBQ93Qjh+Dv/bfJsEr0EBQcWVeF/WkR5nfJeNilk6iv+iDcZYmRfT9Novm8zhNxNn//LS7Bv2ftkiKeDaLJvEoj6Z3grCF3oH8h4hatA0E14BaGTZqyS6aShIIhLVyhDvGlvNu6VcsA0cSSUj9JHeOsWVsHEmtV+ybNATV9U7UrSbltQ7QJ4lrIPY7AAD//1Scg0O0AwAA"
+        },
+        "mode": 420
+      },
+      {
+        "path": "/etc/containers/systemd/immich-machine-learning.container",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/0yQ32rbUAyH7/UUB3bTQp2Ujd0UzkWWepuhdUZKO1gIRj1WbK3nj9GRXfz2g8UZu/pJ6NMn0OE5sh7hnrITHpRTtFUI7HoT0PUcyXhCiRw7c3VCR/nG5ICiJhOK668BDtsUFTmSHKEK2JHteicrTmv+KypwGC7l4iwuzrvpE/xbrzGQPYPNAjYXEGrS9yRvy3wVzy2UcWJJMVDUr+zJrkndcmyJFcXpf8w+brbfq7psHsrNvq7qb83j7r58aPblS/VU7Wo7fYSX5MdAdj2hrD2/XoQhteQLh66nu/U5fsFm1PQ8tKhkhTrOKjN8MNXJBApJZiNjzCaNemPe2HuzPPeVTknI7AaKW5/G1lyxGqGsKJoNjpoCKjv0fr6GH6kNGDfSZVsUKYUiuyRUYPvbfr69BTg8kUzs6Aj7s8Gif8c5AxyqmBW9P8JPjErtl9mG0SsXYyZZKUpHCn8CAAD//6rnE7sDAgAA"
+        },
+        "mode": 420
+      },
+      {
+        "path": "/etc/containers/systemd/immich-postgres.container",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/1yQS4sTQRDH7/UpclQwPdOZRzaBBtFVyGURBxUcBqnuqZ1p7MfYXZll/fSiyebgsX714Pev/kuwPMA9ZZPswjYGdfLemnnzKWaeEuXNqxEZNWZ6s4lh03X3rwH69zEw2kBpgJPHidQ0myRsLOy/7S0uS7FcLxxlvV3JcExmjmksRS2q7TJdUC7FTpRv84y7pj1q89hWVbOXB6n3LR5ki9SQPlR1W49tY8p9I+WItaRKP+7xrpbtqBt50HWppdlVcPN6QE/qIvPjRQQeiJ9i+nnlIlxK+BBWm2LwFPijdaQKYnMNcgshKKzwNbqzJ1WsmApn9f8zx1vjhfxyxd/vHb9DN/vO/iYld3ceoO8ordbQAJ8pMyZW6J7wOQP0p5AZnRvgGwam8d2z8mfHdnvOlARjmojhTwAAAP//1DcQLbYBAAA="
+        },
+        "mode": 420
+      },
+      {
+        "path": "/etc/containers/systemd/immich-redis.container",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/zyOzWrjMBSF9/cptJxZJBPZln8ChmEy0GaTlpa2C2PKjXRti8hyKt0kDeThC2no6nAOH5yvefGWW/hPUQe7Zzv5ej2OVg/iFd2OzuKXRj3Qb4BmNXlG6ym0sB6xp9pMekdhbqc/xyt7i2X1Nw6YqHyZyTJXie62qqSuLCqTVUWp01SptEiVKWRWLGS+SBOjkDpEmekyKSmXkraV6Qz8XG5wpNpexd4DGRthQ3yawu42zv13hXtCx8NqNPUVm2lnxd76XlxEH2gvZh/i8WFzJy4XQZ+WhQRonikcraYWnigyBq7RnfAcAZq1j4zOtfCGnsn8O9fjwbGdHSKFOWPoieErAAD//+AYgupCAQAA"
+        },
+        "mode": 420
+      },
+      {
+        "path": "/etc/containers/systemd/immich-server.container",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/5RU227jNhB951cMkIc6gGU51+0aENA0l66BTTaImxbYIAhG4tjihuKow5G97tcXsiQ3KdACfaHI4VzPOdTTY3D6bK4oFuJqdRyyeVW5ooRIsiaB0YZyeJwDB6hZFI6Pfzw5NA/0R+OE4i03QeMNS5auUdIqaGpRcX+fuV2ypOaoK6E4abO6gqC3C1m3N5qLpZL8r5DBWGFRukCJJ5Tgwmqf0jxdclB0geTZzCtcUbYqC5k4TvtQrOth2408W5+YfdAdVtR39NJdmzvSDctrb52E7mjum9y7WN6zaNaCNGsXcx3WTjhUFPTGecpS0qIv138mFNbmABYd3JFUXVhFQCGwtHSBLLgAWroIS+cJRkJoEw5+29kJOoYO39bK5re388tPL5df7m7mv7zczD9fZ2nBYelWw7DdafItcjAH0JH+QwTeBGgpnIGWTZUHdD6OgULBliysnSWOY6iFd824FtEIo8Xi6tD8xr6pqFOCd/kw5i5bt341B/ClpnDpubFw7wpthOIY/h6JvitJQA/e5YKyhVEsUcjC4vqzC8138JiTf19rUF36E9cUijZ3GpUFV5Q2kST269nH6dn56fQomdrTk+T0Y36a5Hj2ITmikykeFcfFh3NMh6ZmaT3shMd/7gu2/Hku0KuraPaPo/A7v3c8vwV89u9ctNW+mgtrr6gVcJZaWqdWnDmAB9q9wJbyQf4YISqKkoUdfBwK2jlc3M8BQ9yQxDFENgdgqaZgMWiEUV92yd6SJOjzpoqHYBkCK5ROAYfnryUquLaK8x5y5lad5hOh1/KyssNjLXeGoqTitb+cByVZo89OprE3LdpOm/o/w3qfffRZNHesbrnNOt+tuWiUH2uLSpnQykWVbavfJVRUsWxBmhCBGx3Da9ty/zfLaclCb8Q3cgpCO/AiYKNcoboCvd8emnu2FYYLWcUsSZirJBYslKD9lp1Np8Y8LTr4n81DlyFDv8FtNL+6irjR3RALKrLznfc8REXvn83vGJTsz9usary6pFXlRFFWpOavAAAA//9Y0My/iAUAAA=="
+        },
+        "mode": 420
+      },
+      {
+        "path": "/etc/containers/systemd/immich.network",
+        "contents": {
+          "compression": "",
+          "source": "data:,%5BNetwork%5D%0ANetworkName%3Dimmich%0A"
+        },
+        "mode": 420
+      },
+      {
+        "path": "/etc/containers/systemd/opencloud.container",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/4SS0Y7aPBCF7/0Ukf7bH4LaqyJZagipFpUNyAltWYQiNxmyFo6HjsdQ+vQVoF20S7uVb6yZM98ZW2e1cIbXYgy+JrNjg07OduBSi6ERCn4EQ+DvMTj2n5BkvNcUd47jRrMWX7VjLx3wAWnbQ2eNgz5raoFFsmGgv/TEKkXH2jigtZh0ugXZYL0F6huMcQeuPtlDuN57hNYa1w6tZvAsnudz3YF8lon84icf0bP4gjZ0cNnZmu9XWlyj25h2GAPX1+rw4cXE0yvjj1fFLWr46w0btv6VR+9UIvz/QWRubwhdB47lLK0WaiofmXd+GMeHo4cL/MO7weC1cpIXWbpQmWQK8KI5V7Nvy+quLOdVMh4rOeifzy3lIixVkhfzmSqrclpUaaZKebts7IH2QP2a+J+Iz9nyDcIWjuK/qMzu5zOVqGW0QYpy+MlnYdSZlvQpflEvIuhwD5E+JeigqfF/cM7yZDTNqlFSTNIqWZR3l+9IAuNi12gGSdAaz3QUYlUA7U0Na6HAsyaW2h700YvSdICBi1OtgFq+HwyEWE2cZ23t+hxvaEZH2QXLphc80FOCfwcAAP//QNzjYDcDAAA="
+        },
+        "mode": 420
+      },
+      {
+        "path": "/etc/immich/immich-config.json",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/4yRwW7CMAyG730Ky8cJaWO79bqhnTiNF3AdAxltgpwUgaK8+wR0LSpTWXtwDv7+z5ZTAYDfvsISzk8ArIh3G/WtMysKOyzh8iVA9o5bVXF8whJeIc+uwJpYPiQKR+vdb/89MO+B2lZKeupbHxoaiWQo0uIYlXrNHfDWA551lP5gpCCkvB0zEyMFa4RJ/79DaEjj11gzMVLctk3lyNaf4kSp23rCcLBG/Lt3B9EwXOIvQwFX6OYS3fEDU2cRR1UtBkuI2soMkNW7xXGvErp0nL/A0/XHm8wQvdJGVtLsa4oyZI8Suy2HNkzplPNzSsvlpRhzKWtbi6NGcsazo8jFTwAAAP//dOCBU7QCAAA="
+        },
+        "mode": 420
+      },
+      {
+        "path": "/etc/sysconfig/nftables.conf",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/2xTwXLbOgy86yv2yYeXvIljvzR10+SYTqc9tM1MvoAmoQg1RXBIWK6a8b93pNhyUlsXcoDdBQQsJ//M1jnN8pLDLFSKaVVMsOkyWS9rh1qyouJEG+M9zhJFbyzlMeTwWwLhMzlJ5pFSS+n8spjgR/AdtOYMNUtP6C+ytjW5C2TBg7jGhFkgNa1Jq38zZBNeoBl5nVpuCQaJvBh3WTjKmqTbawXSQ4tFcSqK5wIAbG04gENc6y7Sf9pFQsVeKaEWWe0AMbEk1m6XukMUz7aDSxLvipFtFVmNEij3lTn3P5XIGyUHYy1FPcZyaI1nN2iNWeYKpZdyzxoTE3y9//aA2XC0C3Cw/hKB+KleyjrBcbbSUupwdliE8V42NJwD73yUa0gN/HVMooJnsG3iBTi2i2l/xfZE/U9f7h9gPVPQfOg3LpCNcwkV3cxvb2f/z7F2ES5KUry/XuyEYKVpKChKV9u+zItQOQr1pDyQFh9eKSxuTgtcjwKHFdo96erqiJRzXZ5Afryaz4+wEikMjilPat+8O2Jw07CtyzfT+v6IM2OS6808dSGfo5IEK0ENB0oZEnaexzKxeyIE0o2kVX5thmAaQhkH3H/l32tTGy+GYW2h9X7mx+2NReFCftOl5xUdHu4tEv0kq9CakCgrOGQl4yAVMnsK6l+8Hzk8jTI70oa1Hoz0C8Y1HKYxSc1LVnIDdFtsiz8BAAD///7G8oJbBAAA"
+        },
+        "mode": 420
+      },
+      {
+        "path": "/etc/tmpfiles.d/wysecloud-gitops.conf",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/4SOQU70MAxG9z3Fp+nm/xdtr8GSK6SJ21hK7CF2pnB7VECIkUaQLP3epzfiSc2RuFF0bUyGlSVNVbs4Jaxv8Ex46SEVcpvxrKkGQaOtGxlcYR6aIwwjoooHFmo4shr9WIJpb5HAhspmLPuMy3RBoXAjQ9VECJKgx2nrNoygVzZn2e/aurj2mCnh31XN90aGmPUQA7udOlLwcDr/5yFhuYW2FF4XrpVjXj6OX2/6/A+oM6dMMcRMv1DfAY+39EoSi/a0RJWN978oL3bf9R4AAP//H8DuUpsBAAA="
+        },
+        "mode": 420
+      },
+      {
+        "path": "/etc/zincati/config.d/55-updates-strategy.toml",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/2SPQUsDQQyF7/MrwniVugf1IPSi2JsIVvBQliXtPNqBabLMZljWXy9Z0IunLwnv5SU39IGjqlEWUxLMtEPSyvSiFe97qijgCRMlzmWhI2wGhLr7p64jlkTdg1dFT1zI8hXh0MbEhqkPk1U2nBfaUhxRs6Z8iuFPsPmd9cGNw7cKXPraqo64e0YtWVz/z7CZsySd+z4kXiba0oHim0q8pfjZ4PhCWrtLc+xqduzZVjSJ5NdxtcGTPXR9KIYCOdtluGZpBt/82IWfAAAA///j+i7VIwEAAA=="
+        },
+        "mode": 420
+      }
+    ]
+  },
+  "systemd": {
+    "units": [
+      {
+        "enabled": true,
+        "name": "var-mnt-data.mount"
+      },
+      {
+        "enabled": true,
+        "name": "nftables.service"
+      },
+      {
+        "enabled": true,
+        "name": "wysecloud-restore-files.service"
+      },
+      {
+        "enabled": true,
+        "name": "wysecloud-restore-db.service"
+      },
+      {
+        "enabled": true,
+        "name": "wysecloud-gitops-sync.timer"
+      },
+      {
+        "enabled": true,
+        "name": "podman-auto-update.timer"
+      }
+    ]
+  }
+}

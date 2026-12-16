@@ -1,8 +1,13 @@
-# Public part of the install config (paths relative to the repo root).
-# Installs the etc/ tree, so services and the firewall are up on first boot,
-# plus the host basics and the sync timer that keeps etc/ in sync afterwards.
+# Complete install config (paths relative to the repo root). No secrets:
+# they are restored from the data disk on first boot (wysecloud-restore).
+# Build with bootstrap/build.sh and commit bootstrap/config.ign.
 variant: fcos
 version: 1.6.0
+passwd:
+  users:
+    - name: core
+      ssh_authorized_keys:
+        - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIyRmy/wUXEtWC+afT5czShn0JhmsNGm2p2q17qgFfEw anton@pc
 storage:
   trees:
     - local: bootstrap/files
@@ -13,6 +18,10 @@ systemd:
     - name: var-mnt-data.mount
       enabled: true
     - name: nftables.service
+      enabled: true
+    - name: wysecloud-restore-files.service
+      enabled: true
+    - name: wysecloud-restore-db.service
       enabled: true
     - name: wysecloud-gitops-sync.timer
       enabled: true

@@ -1,0 +1,87 @@
+#!/bin/bash
+# First-boot restore of the SSD state from the nightly backup on the data disk
+# (@ssd-state, written by wysecloud-backup). Each step only runs if its target
+# is missing or empty, so on a normal boot this changes nothing.
+#
+#   wysecloud-restore files   /etc/immich secrets, OpenCloud state, Immich media
+#                             cache. Runs before the containers start.
+#   wysecloud-restore db      loads the newest Immich DB dump into a fresh
+#                             Postgres. Runs after immich-postgres, before
+#                             immich-server.
+set -euo pipefail
+
+STATE=${STATE:-/var/mnt/data/@ssd-state}
+ROOT=${ROOT:-}                           # target prefix, only for testing
+PG=${PG:-immich_postgres}                # container name
+ENVS=(immich.env postgres.env album-creator.env)
+
+need_state() {
+  if [ ! -d "$STATE" ]; then
+    echo "$STATE not found (is the data disk mounted?), cannot restore $1" >&2
+    exit 1
+  fi
+}
+empty() { [ -z "$(ls -A "$1" 2>/dev/null)" ]; }
+
+files() {
+  local missing=0 f
+  for f in "${ENVS[@]}"; do [ -e "$ROOT/etc/immich/$f" ] || missing=1; done
+  if [ $missing = 1 ]; then
+    need_state "/etc/immich"
+    mkdir -p "$ROOT/etc/immich"
+    # --ignore-existing: immich-config.json from the repo wins over the backup
+    rsync -a --ignore-existing "$STATE/etc/immich/" "$ROOT/etc/immich/"
+    echo "restored /etc/immich"
+  fi
+
+  if [ ! -e "$ROOT/var/lib/opencloud/config/opencloud.yaml" ]; then
+    need_state "OpenCloud state"
+    mkdir -p "$ROOT/var/lib/opencloud"
+    rsync -aH --numeric-ids "$STATE/opencloud/" "$ROOT/var/lib/opencloud/"
+    echo "restored /var/lib/opencloud"
+  fi
+
+  if empty "$ROOT/var/lib/immich/data"; then
+    need_state "Immich data"
+    mkdir -p "$ROOT/var/lib/immich/data"
+    rsync -aH --numeric-ids "$STATE/immich/data/" "$ROOT/var/lib/immich/data/"
+    echo "restored /var/lib/immich/data"
+  fi
+}
+
+sql() { podman exec -i "$PG" sh -c 'psql -qtA -U "$POSTGRES_USER" -d "${1:-$POSTGRES_DB}"' sh "$@"; }
+
+db() {
+  # TCP, not the socket: during initdb Postgres runs a temporary socket-only server
+  local i
+  for i in $(seq 150); do
+    podman exec "$PG" sh -c 'pg_isready -q -h 127.0.0.1 -U "$POSTGRES_USER"' 2>/dev/null && break
+    sleep 2
+  done
+  podman exec "$PG" sh -c 'pg_isready -q -h 127.0.0.1 -U "$POSTGRES_USER"' \
+    || { echo "$PG is not accepting connections" >&2; exit 1; }
+
+  local tables
+  tables=$(echo "select count(*) from pg_tables where schemaname = 'public';" | sql)
+  if [ "$tables" -gt 0 ]; then return; fi
+
+  need_state "the Immich database"
+  local dump
+  dump=$(ls -t "$STATE"/immich/db*.sql.zst 2>/dev/null | head -1)
+  [ -n "$dump" ] || { echo "no Immich DB dump in $STATE/immich" >&2; exit 1; }
+  echo "restoring Immich database from $dump"
+  # search_path fix from the Immich restore docs
+  zstdcat "$dump" \
+    | sed "s/SELECT pg_catalog.set_config('search_path', '', false);/SELECT pg_catalog.set_config('search_path', 'public, pg_catalog', true);/g" \
+    | sql postgres >/dev/null
+
+  tables=$(echo "select count(*) from pg_tables where schemaname = 'public';" | sql)
+  [ "$tables" -gt 0 ] || { echo "restore finished but the database is still empty" >&2; exit 1; }
+  echo "restored Immich database ($tables tables)"
+}
+
+case ${1:-} in
+  files) files ;;
+  db) db ;;
+  *) echo "usage: $0 files|db" >&2; exit 2 ;;
+esac

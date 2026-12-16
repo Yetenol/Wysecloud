@@ -14,12 +14,11 @@
 # - A changed /etc/zincati/ file restarts zincati.
 set -euo pipefail
 
-REPO=${REPO:-git@github.com:Yetenol/wysecloud-gitops.git}
+REPO=${REPO:-https://github.com/Yetenol/wysecloud-gitops.git}
 BRANCH=${BRANCH:-main}
 DIR=${DIR:-/var/lib/wysecloud-gitops}   # bare clone
 ROOT=${ROOT:-}                          # target prefix, only for testing
 QUADLETS=/etc/containers/systemd
-export GIT_SSH_COMMAND=${GIT_SSH_COMMAND:-"ssh -i /etc/wysecloud-gitops/deploy_key -o IdentitiesOnly=yes -o UserKnownHostsFile=/etc/wysecloud-gitops/known_hosts"}
 
 unit() {  # quadlet file -> generated service name
   local f=${1##*/}
