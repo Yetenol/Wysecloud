@@ -67,11 +67,12 @@ echo "== installing bootstrap/files and etc/ from this checkout"
 systemctl disable --now wysecloud-restore-files.service wysecloud-restore-db.service 2>/dev/null || true
 rm -f /usr/local/bin/wysecloud-restore \
   /etc/systemd/system/wysecloud-restore-files.service /etc/systemd/system/wysecloud-restore-db.service
-(cd bootstrap/files && find . -type f | while read -r f; do
+# Paths without a leading "./": SELinux labels "/./etc/..." as default_t
+(cd bootstrap/files && find etc usr -type f | while read -r f; do
   if [ -x "$f" ]; then mode=0755; else mode=0644; fi
   install -D -m "$mode" "$f" "/$f"
 done)
-(cd etc && find . -type f | while read -r f; do install -D -m 0644 "$f" "/etc/$f"; done)
+(cd etc && find * -type f | while read -r f; do install -D -m 0644 "$f" "/etc/$f"; done)
 systemctl daemon-reload
 systemd-tmpfiles --create /etc/tmpfiles.d/wysecloud-gitops.conf
 systemctl enable wysecloud-init.service wysecloud-backup.timer

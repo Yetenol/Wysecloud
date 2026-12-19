@@ -13,9 +13,19 @@ Environment=POSTGRES_DB=immich
 Environment=POSTGRES_INITDB_ARGS=--data-checksums
 Volume=/var/mnt/data/@immich/postgres:/var/lib/postgresql/data:Z
 ShmSize=128m
+# Report the service as started only once Postgres accepts connections, so
+# immich-server does not crash on a database that is still starting (slow on
+# the USB disk while it is busy). TCP, not the socket: during initdb Postgres
+# runs a temporary socket-only server.
+HealthCmd=pg_isready -q -h 127.0.0.1 -U postgres
+HealthInterval=30s
+HealthStartupCmd=pg_isready -q -h 127.0.0.1 -U postgres
+HealthStartupInterval=2s
+Notify=healthy
 
 [Service]
 Restart=always
+TimeoutStartSec=600
 
 [Install]
 WantedBy=multi-user.target

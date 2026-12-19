@@ -6,16 +6,15 @@ Immich and anything else run as Podman quadlets.
 Pushing to `main` changes the running system within 5 minutes. The same repo
 rebuilds the machine from scratch.
 
-```mermaid
-flowchart LR
-  A[git push] --> B[GitHub]
-  B -->|every 5 min| C[wysecloud-gitops-sync.timer]
-  C --> D{quadlet -dryrun ok?}
-  D -->|no| E[service fails, nothing applied]
-  D -->|yes| F[install changed files under /etc]
-  F --> G[daemon-reload + tmpfiles]
-  G --> H[restart affected containers]
-```
+How a push reaches the server:
+
+1. You push to GitHub.
+2. Every 5 minutes `wysecloud-gitops-sync.timer` pulls the repo.
+3. It checks the quadlets with `quadlet -dryrun` and the firewall with `nft -c`.
+   If either fails, the service fails and nothing is applied.
+4. Otherwise it installs the changed files under `/etc`,
+5. runs `systemctl daemon-reload` and tmpfiles,
+6. and restarts the affected containers.
 
 ## Layout
 
@@ -41,18 +40,16 @@ can be reinstalled without any backup or restore.
 | Regenerable cache (Immich thumbnails, encoded videos) | data disk: `@immich-cache` | no |
 | Re-downloadable (container images, ML models) | SSD | no |
 
-```mermaid
-flowchart LR
-  D["/var/mnt/data"] --> OC["@opencloud<br/>OpenCloud data, mounted as /var/lib/opencloud"]
-  OC --> OCC["config/<br/>opencloud.yaml, init-output.txt (admin password)"]
-  OC --> OCT["tls/<br/>self-signed certificate"]
-  D --> IM["@immich"]
-  IM --> IMS["secrets/<br/>db.env, album-creator.env"]
-  IM --> IMP["postgres/<br/>Immich database (nodatacow)"]
-  IM --> IMD["data/<br/>library, upload, profile, backups (Immich DB dumps)"]
-  D --> IC["@immich-cache<br/>thumbs, encoded-video (not backed up)"]
-  D --> S["@snapshots<br/>written by wysecloud-backup"]
-```
+- `/var/mnt/data`
+  - `@opencloud`: OpenCloud data, mounted as `/var/lib/opencloud`
+    - `config/`: `opencloud.yaml`, `init-output.txt` (admin password)
+    - `tls/`: self-signed certificate
+  - `@immich`
+    - `secrets/`: `db.env`, `album-creator.env`
+    - `postgres/`: Immich database (nodatacow)
+    - `data/`: library, upload, profile, backups (Immich DB dumps)
+  - `@immich-cache`: thumbs, encoded-video (not backed up)
+  - `@snapshots`: written by `wysecloud-backup`
 
 Generated config such as `opencloud.yaml` or the DB password is treated as data:
 it only works with the data next to it, so it lives and is backed up with it.
