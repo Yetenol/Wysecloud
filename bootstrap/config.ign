@@ -5,10 +5,15 @@
   "passwd": {
     "users": [
       {
-        "name": "core",
+        "groups": [
+          "wheel",
+          "sudo"
+        ],
+        "name": "anton",
         "sshAuthorizedKeys": [
           "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIyRmy/wUXEtWC+afT5czShn0JhmsNGm2p2q17qgFfEw anton@pc"
-        ]
+        ],
+        "uid": 1001
       }
     ]
   },
@@ -175,6 +180,14 @@
         "mode": 420
       },
       {
+        "path": "/etc/rpm-ostreed.conf",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/2yQQWsUQRCF7/0rHswlgWTWix6EHExMQAisuHpQEVLbXTNT7HTX0F2TOP566dkRPXgtqr5X32twuyBwR/NoV7BBCspSjCMGKhAr2B8wT4GMCyIl6jnguLgGT78keTJpC+dn8fzUAncDpX5dDAzTM6+TkRGp3nhN3Sje8CI2wAZeJ9LPZKIJ2v2H6hocmDGYTeXtbteLDfOx9Rp3XjNr2W0X6DSDQpCKotE1kNRpjiu6da7BfbIsXCDpn8fKoC/bJ3GqA5PIfxopNf2rzvCU4Fc5FDaT1BccF3BNS/1fXN1/0AydVqHIlOruFQoz8hSvtVhmDm31vnh92Tr3/T1x1PTDNfiy9UyZMVAK49o1vm2CmvDAQTPhTjPvD655N5tWQX++/Kij+OUmaWLXfAgj3/8U+yyRdbabN69cg9tR/QkT+RP1jJEWzpL6K+gz5yyhZqcASWKZYlc254KLE/NU1p72B0iknq+PVDhcukf1p8cNdGN5Ztd8Yq8xcgrlPPgdAAD///EsihZlAgAA"
+        },
+        "mode": 420
+      },
+      {
         "path": "/etc/sysconfig/nftables.conf",
         "contents": {
           "compression": "gzip",
@@ -197,6 +210,13 @@
           "source": "data:;base64,H4sIAAAAAAAC/2SPQUsDQQyF7/MrwniVugf1IPSi2JsIVvBQliXtPNqBabLMZljWXy9Z0IunLwnv5SU39IGjqlEWUxLMtEPSyvSiFe97qijgCRMlzmWhI2wGhLr7p64jlkTdg1dFT1zI8hXh0MbEhqkPk1U2nBfaUhxRs6Z8iuFPsPmd9cGNw7cKXPraqo64e0YtWVz/z7CZsySd+z4kXiba0oHim0q8pfjZ4PhCWrtLc+xqduzZVjSJ5NdxtcGTPXR9KIYCOdtluGZpBt/82IWfAAAA///j+i7VIwEAAA=="
         },
         "mode": 420
+      }
+    ],
+    "links": [
+      {
+        "overwrite": true,
+        "path": "/etc/localtime",
+        "target": "../usr/share/zoneinfo/Europe/Berlin"
       }
     ]
   },

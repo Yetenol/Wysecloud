@@ -20,9 +20,9 @@ How a push reaches the server:
 
 | Path | Purpose | Applied by |
 |---|---|---|
-| `etc/` | Mirrored to `/etc` (quadlets, app config, tmpfiles, firewall, Zincati) | Ignition at install, then sync timer live |
+| `etc/` | Mirrored to `/etc` (quadlets, app config, tmpfiles, firewall, Zincati, rpm-ostree layering lock) | Ignition at install, then sync timer live |
 | `bootstrap/files/` | Host basics: sync, init and backup scripts and units, data disk mount, hostname | Ignition, once at install |
-| `bootstrap/config.bu` | Complete install config: SSH key + `bootstrap/files/` + `etc/` | `build.sh` |
+| `bootstrap/config.bu` | Complete install config: user `anton` with SSH key, time zone, `bootstrap/files/`, `etc/` | `build.sh` |
 | `bootstrap/config.ign` | Built from `config.bu`, committed. The installer fetches it from GitHub. | `coreos-installer` |
 
 This repo is meant to be public: it contains no secrets.

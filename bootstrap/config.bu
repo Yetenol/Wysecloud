@@ -5,7 +5,12 @@ variant: fcos
 version: 1.6.0
 passwd:
   users:
-    - name: core
+    # The only login. The image's built-in `core` user gets no key and has no
+    # password, so it cannot log in.
+    - name: anton
+      uid: 1001
+      # sudo: passwordless sudo (coreos-sudo-group), wheel: admin group
+      groups: [wheel, sudo]
       ssh_authorized_keys:
         - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIyRmy/wUXEtWC+afT5czShn0JhmsNGm2p2q17qgFfEw anton@pc
 storage:
@@ -13,6 +18,10 @@ storage:
     - local: bootstrap/files
     - local: etc
       path: /etc
+  links:
+    - path: /etc/localtime
+      target: ../usr/share/zoneinfo/Europe/Berlin
+      overwrite: true
 systemd:
   units:
     - name: var-mnt-data.mount
