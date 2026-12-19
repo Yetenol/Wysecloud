@@ -123,6 +123,13 @@ after a reinstall they have to be set up again.
    takes over. Nothing is restored. Container images and ML models are
    downloaded again.
 
+Unattended alternative: `bootstrap/build-installer.sh <work-dir>` builds
+`wysecloud-installer.iso` (live ISO with `config.ign` embedded). Write it to a
+USB stick and boot wysecloud from it: it installs to the only SATA disk after a
+30 s countdown (it refuses if there is not exactly one) and powers off. Remove
+the stick before powering on again, or it reinstalls. Rebuild the stick after
+changing `config.ign`.
+
 If the data disk is missing, `wysecloud-init` and every container that needs it
 fail instead of starting empty. Logs: `journalctl -u wysecloud-init`.
 
