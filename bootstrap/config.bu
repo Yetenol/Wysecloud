@@ -18,6 +18,15 @@ storage:
     - local: bootstrap/files
     - local: etc
       path: /etc
+  # Files from the trees default to overwrite: false, and Ignition fails if the
+  # path already exists in the image. Replace the image's defaults explicitly.
+  files:
+    - path: /etc/hostname
+      overwrite: true
+    - path: /etc/rpm-ostreed.conf
+      overwrite: true
+    - path: /etc/sysconfig/nftables.conf
+      overwrite: true
   links:
     - path: /etc/localtime
       target: ../usr/share/zoneinfo/Europe/Berlin

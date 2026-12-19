@@ -143,3 +143,14 @@ either one may be mounted.
 After changing `bootstrap/` or `etc/`, run `bootstrap/build.sh` and commit
 `bootstrap/config.ign`. A stale `config.ign` is corrected by the first sync,
 but files deleted from the repo since the last build would linger.
+
+A file in `bootstrap/files/` or `etc/` whose path already exists in the FCOS
+image (e.g. `/etc/rpm-ostreed.conf`) must be listed under `storage.files` in
+`config.bu` with `overwrite: true`, otherwise Ignition fails on first boot.
+
+## TODO
+
+- CI-validate the Ignition config on every push: rebuild `config.ign` from
+  `config.bu`, fail if it differs from the committed file, run
+  `ignition-validate`, and boot it in a FCOS VM to catch runtime errors such as
+  writing over existing files.
