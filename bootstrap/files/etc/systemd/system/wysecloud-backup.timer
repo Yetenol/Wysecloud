@@ -1,0 +1,9 @@
+[Unit]
+Description=Nightly local backup, before the 04:00 Zincati update window
+
+[Timer]
+OnCalendar=*-*-* 03:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

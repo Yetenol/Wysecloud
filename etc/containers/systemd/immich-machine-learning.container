@@ -5,7 +5,7 @@ Description=Immich machine learning (faces, smart search)
 Image=ghcr.io/immich-app/immich-machine-learning:v3
 ContainerName=immich_machine_learning
 Network=immich.network
-EnvironmentFile=/etc/immich/immich.env
+Environment=TZ=Europe/Berlin
 Environment=MACHINE_LEARNING_MODEL_REVISION=v2
 Volume=/var/lib/immich/model-cache:/cache:Z
 AutoUpdate=registry

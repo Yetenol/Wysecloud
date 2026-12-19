@@ -1,0 +1,19 @@
+[Unit]
+Description=Offsite backup of the newest snapshots (restic over SFTP)
+Documentation=file:/usr/local/bin/wysecloud-offsite
+# Started by wysecloud-backup.service on success; does nothing until configured.
+ConditionPathExists=/etc/wysecloud/offsite.env
+Requires=var-mnt-data.mount
+After=var-mnt-data.mount wysecloud-backup.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/wysecloud-offsite backup
+LoadCredentialEncrypted=wysecloud-restic-password
+LoadCredentialEncrypted=wysecloud-offsite-ssh-key
+CacheDirectory=wysecloud-offsite
+# The first upload takes about 30 h.
+TimeoutStartSec=infinity
+Nice=10
+IOSchedulingClass=idle

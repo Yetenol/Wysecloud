@@ -1,0 +1,11 @@
+[Unit]
+Description=Snapshot the data disk subvolumes
+Requires=var-mnt-data.mount
+After=var-mnt-data.mount
+OnSuccess=wysecloud-offsite.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/wysecloud-backup
+Nice=10
+IOSchedulingClass=idle

@@ -22,26 +22,63 @@ flowchart LR
 | Path | Purpose | Applied by |
 |---|---|---|
 | `etc/` | Mirrored to `/etc` (quadlets, app config, tmpfiles, firewall, Zincati) | Ignition at install, then sync timer live |
-| `bootstrap/files/` | Host basics: sync and restore scripts and units, data disk mount, hostname | Ignition, once at install |
+| `bootstrap/files/` | Host basics: sync, init and backup scripts and units, data disk mount, hostname | Ignition, once at install |
 | `bootstrap/config.bu` | Complete install config: SSH key + `bootstrap/files/` + `etc/` | `build.sh` |
 | `bootstrap/config.ign` | Built from `config.bu`, committed. The installer fetches it from GitHub. | `coreos-installer` |
 
-This repo is meant to be public: it contains no secrets. They are restored from
-the backup on the data disk on first boot.
+This repo is meant to be public: it contains no secrets.
+
+## What lives where
+
+The SSD holds only the OS, this repo and re-downloadable caches. Everything
+else lives on the USB data disk, which the services use directly, so the SSD
+can be reinstalled without any backup or restore.
+
+| Kind | Where | Backed up |
+|---|---|---|
+| Config written by hand (quadlets, `immich-config.json`, firewall) | this repo | git |
+| Data and the generated config/secrets that belong to it | data disk: `@opencloud`, `@immich` | nightly snapshots + offsite |
+| Regenerable cache (Immich thumbnails, encoded videos) | data disk: `@immich-cache` | no |
+| Re-downloadable (container images, ML models) | SSD | no |
+
+```mermaid
+flowchart LR
+  D["/var/mnt/data"] --> OC["@opencloud<br/>OpenCloud data, mounted as /var/lib/opencloud"]
+  OC --> OCC["config/<br/>opencloud.yaml, init-output.txt (admin password)"]
+  OC --> OCT["tls/<br/>self-signed certificate"]
+  D --> IM["@immich"]
+  IM --> IMS["secrets/<br/>db.env, album-creator.env"]
+  IM --> IMP["postgres/<br/>Immich database (nodatacow)"]
+  IM --> IMD["data/<br/>library, upload, profile, backups (Immich DB dumps)"]
+  D --> IC["@immich-cache<br/>thumbs, encoded-video (not backed up)"]
+  D --> S["@snapshots<br/>written by wysecloud-backup"]
+```
+
+Generated config such as `opencloud.yaml` or the DB password is treated as data:
+it only works with the data next to it, so it lives and is backed up with it.
+
+`wysecloud-init` runs before the containers. On an existing disk it only checks
+the layout. On a brand-new disk it creates the subvolumes and generates the
+secrets, the OpenCloud config and a certificate. It refuses to generate a secret
+next to existing data it would not match (e.g. a DB without `db.env`).
+`album-creator.env` (`API_KEY=…`) has to be created by hand in the Immich web UI;
+until then `immich-folder-albums` stays off.
 
 ## Adding a service (e.g. Miniflux)
 
 1. Add `etc/containers/systemd/miniflux.container` (plus `.network` / `.volume` files).
-   Prefer Podman volumes (`Volume=miniflux-db.volume:/var/lib/postgresql/data`).
-   For host bind mounts, add the directory to `etc/tmpfiles.d/wysecloud-gitops.conf`.
-2. Secrets never go in git. Create the env file on the host
-   (e.g. `/etc/miniflux/miniflux.env`, mode 0600). Backup and restore currently
-   cover only `/etc/immich`, `/var/lib/immich` and `/var/lib/opencloud`: extend
-   `wysecloud-backup` (host only) and `wysecloud-restore` for the new service's
-   secrets and data, or a reinstall loses them.
+   Put its data and secrets on the data disk, e.g. a `@miniflux` subvolume
+   (`Volume=/var/mnt/data/@miniflux/db:/var/lib/postgresql/data:Z`,
+   `EnvironmentFile=/var/mnt/data/@miniflux/secrets/miniflux.env`,
+   `RequiresMountsFor=/var/mnt/data`). Pure caches can go to the SSD; add those
+   directories to `etc/tmpfiles.d/wysecloud-gitops.conf`.
+2. Secrets never go in git. Extend `wysecloud-init` to create the directories
+   and generate the secrets on a brand-new disk, and add the subvolume to
+   `SUBVOLS` in `wysecloud-backup` and `wysecloud-offsite`.
 3. Check locally: `QUADLET_UNIT_DIRS=etc/containers/systemd /usr/libexec/podman/quadlet -dryrun`
 4. Push. To deploy immediately: `sudo systemctl start wysecloud-gitops-sync`.
-   Logs: `journalctl -u wysecloud-gitops-sync`.
+   Logs: `journalctl -u wysecloud-gitops-sync`. Changes to `bootstrap/` are
+   not synced: install them on the host by hand.
 
 Removing a file from `etc/` stops its service and deletes it from `/etc`.
 Files in `/etc` that the repo never contained are not touched.
@@ -60,31 +97,52 @@ Files in `/etc` that the repo never contained are not touched.
   applied and the service fails.
 - Hand edits to managed files are reverted on the next run.
 
+## Backups
+
+`wysecloud-backup.timer` (03:00) takes read-only snapshots of `@opencloud` and
+`@immich` in `@snapshots` (14 daily + 6 monthly). Snapshots are atomic, so the
+live Postgres directory is crash-consistent; Immich's own nightly DB dump in
+`@immich/data/backups` is included as well. On success `wysecloud-offsite`
+uploads the newest snapshots with restic.
+
+`wysecloud-offsite` does nothing until `/etc/wysecloud/offsite.env` exists. Its
+config and credentials (`systemd-creds --with-key=host`) live on the SSD, so
+after a reinstall they have to be set up again.
 
 ## Reinstalling
 
-1. Run `sudo systemctl start wysecloud-backup` for a fresh backup on the data disk.
-2. Boot the Fedora CoreOS live ISO and run:
+1. Boot the Fedora CoreOS live ISO. Find the internal SSD: it is the disk with
+   `TRAN` = `sata` in `lsblk -o NAME,SIZE,TRAN,MODEL`. Install to its
+   `/dev/disk/by-id/ata-…` path, not to `/dev/sdX`: with the USB disk plugged in,
+   `sda` and `sdb` can swap, and the installer wipes the whole target disk.
    ```sh
-   sudo coreos-installer install /dev/sda \
+   ls -l /dev/disk/by-id/ | grep ata-
+   sudo coreos-installer install /dev/disk/by-id/ata-<model>_<serial> \
      --ignition-url https://raw.githubusercontent.com/Yetenol/wysecloud-gitops/main/bootstrap/config.ign
    ```
-   `/dev/sda` is the internal SSD. The USB data disk (`sdb`) must stay untouched.
-3. Reboot. On first boot:
-   - Ignition writes `etc/`, so the firewall and quadlets are in place immediately.
-   - `wysecloud-restore-files` copies `/etc/immich` (secrets), `/var/lib/opencloud`
-     and `/var/lib/immich/data` back from `@ssd-state` on the data disk.
-   - `wysecloud-restore-db` loads the newest Immich DB dump into the fresh
-     Postgres before `immich-server` starts (about 1–2 minutes).
-   - The sync timer clones this repo and takes over.
+2. Reboot. On first boot Ignition writes `etc/` and `bootstrap/files/`, the
+   data disk is mounted, `wysecloud-init` finds the existing layout, and the
+   containers start on the existing data. The sync timer clones this repo and
+   takes over. Nothing is restored. Container images and ML models are
+   downloaded again.
 
-Each restore step only runs if its target is missing or empty, so on normal
-boots they do nothing. Logs: `journalctl -u 'wysecloud-restore-*'`.
+If the data disk is missing, `wysecloud-init` and every container that needs it
+fail instead of starting empty. Logs: `journalctl -u wysecloud-init`.
+
+## The data disk
+
+The data disk is found by its filesystem label `wysecloud-data`, not by UUID
+or device name, so it can be replaced by any btrfs filesystem with that label.
+Keep the label unique: with two filesystems labelled `wysecloud-data` attached,
+either one may be mounted.
+
+- New disk: `sudo mkfs.btrfs -L wysecloud-data /dev/disk/by-id/<disk>-part1`.
+  On the next boot `wysecloud-init` creates the subvolumes and secrets.
+- Moving to a bigger disk: copy the subvolumes over with `btrfs send`/`receive`
+  (or `btrfs replace` in place), then make sure only the new disk carries the label.
+- Relabel an existing disk (works while mounted):
+  `sudo btrfs filesystem label /var/mnt/data wysecloud-data`.
 
 After changing `bootstrap/` or `etc/`, run `bootstrap/build.sh` and commit
 `bootstrap/config.ign`. A stale `config.ign` is corrected by the first sync,
 but files deleted from the repo since the last build would linger.
-
-**Not in this repo:** `wysecloud-backup`/`wysecloud-offsite` (host-only for now),
-so a reinstalled system has no nightly backup until they are reinstalled by hand
-or added here. They are not in `@ssd-state` either.
